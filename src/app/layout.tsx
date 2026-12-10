@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SUNDAWA - Fullstack Next.js Template Starter",
-  description:
-    "Standardized Next.js Fullstack Architecture with Auth, Dynamic RBAC, User & Role Management",
+  title: "Admin Monitoring Dashboard",
+  description: "Admin Telemetry & Monitoring Dashboard (Stateless / No Login)",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
