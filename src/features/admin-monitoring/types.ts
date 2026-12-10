@@ -119,6 +119,28 @@ export interface CommandDefinition {
   dangerous?: boolean;
 }
 
+export interface TargetSummaryApiItem {
+  user_id: string;
+  user_name?: string;
+  lastSeen?: string;
+  deviceInfo?: DeviceInfoPayload;
+  location?: GeoLocation;
+}
+
+export interface PaginatedTargetsResponse {
+  items: TargetSummaryApiItem[];
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface ChatThreadSummary {
+  id: string;
+  lastMessage: string;
+  lastTimestamp: string;
+  participants: string[];
+}
+
 export const ADMIN_COMMANDS: CommandDefinition[] = [
   {
     action: "CAPTURE_PHOTO",

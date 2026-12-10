@@ -1,29 +1,5 @@
 import type { TelemetryLogEntry } from "./types";
 
-export function parseWatchlistKeywords(raw: string): string[] {
-  return raw
-    .split(",")
-    .map((k) => k.trim().toLowerCase())
-    .filter((k) => k.length > 0);
-}
-
-export function findWatchlistMatches(entry: TelemetryLogEntry, keywords: string[]): string[] {
-  if (keywords.length === 0) return [];
-  const haystackParts: string[] = [];
-  if (entry.message) haystackParts.push(entry.message);
-  if (entry.clipboardText) haystackParts.push(entry.clipboardText);
-  if (entry.notification) {
-    haystackParts.push(`${entry.notification.title ?? ""} ${entry.notification.text ?? ""}`);
-  }
-  if (entry.smsList) {
-    entry.smsList.forEach((s) => haystackParts.push(`${s.sender} ${s.body}`));
-  }
-  if (haystackParts.length === 0) return [];
-
-  const haystack = haystackParts.join(" ").toLowerCase();
-  return keywords.filter((kw) => haystack.includes(kw));
-}
-
 function escapeCsvCell(value: string): string {
   if (value.includes(",") || value.includes('"') || value.includes("\n")) {
     return `"${value.replace(/"/g, '""')}"`;
