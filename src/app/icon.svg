@@ -1,0 +1,51 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 120 104"
+  fill="none"
+  role="img"
+  aria-label="WISANGGENI Monogram"
+>
+  <rect width="120" height="104" rx="16" fill="#090D16" />
+  <!-- Secondary inner recessed diamond chevron -->
+  <path
+    d="M46 72 L60 88 L74 72 M52 75 L60 66 L68 75"
+    stroke="#D97706"
+    strokeWidth="2.8"
+    strokeLinejoin="miter"
+    strokeMiterlimit="10"
+  />
+  <!-- Central vertical ribs & split -->
+  <path
+    d="M60 15 V35 M60 35 L52 44 M60 35 L68 44 M60 66 V87"
+    stroke="#F59E0B"
+    strokeWidth="2.4"
+    strokeLinejoin="miter"
+    strokeMiterlimit="10"
+  />
+  <!-- Wing interior facets -->
+  <path
+    d="M17 30 L27 36 L34 30 M27 36 L40 66 M103 30 L93 36 L86 30 M93 36 L80 66"
+    stroke="#D97706"
+    strokeWidth="2.2"
+    strokeLinejoin="miter"
+    strokeMiterlimit="10"
+  />
+  <!-- Primary geometric W + central spear silhouette -->
+  <path
+    d="M15 29 H35 L49 58 L60 87 L71 58 L85 29 H105 L77 89 L60 44 L43 89 L15 29 Z"
+    stroke="#F59E0B"
+    strokeWidth="3.8"
+    strokeLinejoin="miter"
+    strokeMiterlimit="10"
+  />
+  <!-- Central tall diamond crown -->
+  <path
+    d="M60 11 L49 36 L54 44 M60 11 L71 36 L66 44"
+    stroke="#F59E0B"
+    strokeWidth="3.6"
+    strokeLinejoin="miter"
+    strokeMiterlimit="10"
+  />
+  <!-- Simpul Berlian Tengah (Cyber Cyan Diamond) -->
+  <polygon points="60,47 66.5,56 60,65 53.5,56" fill="#06B6D4" />
+</svg>

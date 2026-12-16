@@ -1,23 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --bg-obsidian-void: #090d16;
+  --bg-tactical-navy: #111827;
+  --bg-slate-surface: #1e293b;
+  --accent-wisanggeni-gold: #f59e0b;
+  --accent-cyber-cyan: #06b6d4;
+  --border-steel-line: #334155;
+  --text-arctic-white: #f8fafc;
+  --text-slate-mist: #94a3b8;
+  --status-crimson-alert: #ef4444;
+  --status-emerald-verified: #10b981;
+
+  --background: var(--bg-obsidian-void);
+  --foreground: var(--text-arctic-white);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-obsidian-void);
+  color: var(--text-arctic-white);
   font-family:
+    var(--font-inter),
     system-ui,
     -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    "Open Sans",
-    "Helvetica Neue",
     sans-serif;
+  color-scheme: dark;
+}
+
+.font-display {
+  font-family:
+    var(--font-space-grotesk),
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+/* Dark tactical Leaflet popup & control contrast */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: #111827;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(9, 13, 22, 0.85) !important;
+  color: #94a3b8 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #06b6d4 !important;
 }

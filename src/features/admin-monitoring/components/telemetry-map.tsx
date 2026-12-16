@@ -96,9 +96,9 @@ export function TelemetryMap({
           .filter((e) => e.location)
           .map((e) => [e.location!.latitude, e.location!.longitude] as [number, number]);
         L.polyline(latLngs, {
-          color: "#f59e0b",
-          weight: 3.5,
-          opacity: 0.85,
+          color: "#06B6D4",
+          weight: 3,
+          opacity: 0.9,
           dashArray: "6 6",
         }).addTo(map);
       }
@@ -111,24 +111,24 @@ export function TelemetryMap({
 
         const marker = L.circleMarker([latitude, longitude], {
           radius: isCurrent ? 11 : 7,
-          color: isCurrent ? "#10b981" : isChat ? "#f59e0b" : "#38bdf8",
-          fillColor: isCurrent ? "#10b981" : isChat ? "#f59e0b" : "#38bdf8",
-          fillOpacity: isCurrent ? 0.95 : 0.75,
+          color: isCurrent ? "#10B981" : isChat ? "#F59E0B" : "#06B6D4",
+          fillColor: isCurrent ? "#10B981" : isChat ? "#F59E0B" : "#06B6D4",
+          fillOpacity: isCurrent ? 0.95 : 0.78,
           weight: isCurrent ? 3 : 2,
         }).addTo(map);
 
         marker.bindPopup(`
-          <div style="font-family:sans-serif;font-size:12px;min-width:200px;line-height:1.45">
-            <div style="font-weight:700;color:#0f172a;margin-bottom:4px">
-              ${entry.user_name ?? entry.user_id} (${entry.type})
+          <div style="font-family:var(--font-inter),sans-serif;font-size:12px;min-width:210px;line-height:1.5;color:#F8FAFC">
+            <div style="font-weight:700;color:#F59E0B;margin-bottom:4px">
+              ${entry.user_name ?? entry.user_id} <span style="color:#06B6D4">(${entry.type})</span>
             </div>
-            ${entry.deviceInfo?.phoneNumber ? `<div><b>No HP:</b> ${entry.deviceInfo.phoneNumber}</div>` : ""}
-            ${entry.deviceInfo?.model ? `<div><b>Model:</b> ${entry.deviceInfo.model}</div>` : ""}
-            ${entry.message ? `<div style="margin-top:4px;padding:4px 6px;background:#f1f5f9;border-radius:4px"><b>Pesan:</b> ${entry.message}</div>` : ""}
-            <div style="margin-top:4px;color:#475569">
+            ${entry.deviceInfo?.phoneNumber ? `<div><b style="color:#94A3B8">No HP:</b> ${entry.deviceInfo.phoneNumber}</div>` : ""}
+            ${entry.deviceInfo?.model ? `<div><b style="color:#94A3B8">Model:</b> ${entry.deviceInfo.model}</div>` : ""}
+            ${entry.message ? `<div style="margin-top:4px;padding:4px 6px;background:#1E293B;border:1px solid #334155;border-radius:4px"><b>Pesan:</b> ${entry.message}</div>` : ""}
+            <div style="margin-top:4px;color:#94A3B8">
               <b>Lokasi:</b> ${label ?? "GPS"} (${latitude.toFixed(4)}, ${longitude.toFixed(4)})
             </div>
-            <div style="color:#64748b;font-size:11px;margin-top:2px">${entry.timestamp}</div>
+            <div style="color:#94A3B8;font-size:11px;margin-top:2px;font-family:var(--font-jetbrains-mono),monospace">${entry.timestamp}</div>
           </div>
         `);
 
@@ -152,12 +152,12 @@ export function TelemetryMap({
   const activeEntry = visibleGeoLogs[visibleGeoLogs.length - 1];
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+    <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-amber-600" />
-          <h3 className="text-sm font-bold text-slate-900">
-            Peta Rute Pergerakan & Playback (Leaflet Polyline)
+          <MapPin className="w-4 h-4 text-[#06B6D4]" />
+          <h3 className="font-display text-sm font-bold text-[#F8FAFC]">
+            Peta Rute Pergerakan &amp; Playback Graf Geografis
           </h3>
         </div>
 
@@ -169,7 +169,7 @@ export function TelemetryMap({
               if (safeCursor >= geoLogs.length - 1) setCursorIndex(0);
               setIsPlaying((p) => !p);
             }}
-            className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-40"
+            className="px-3 py-1.5 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#090D16] text-xs font-bold flex items-center gap-1.5 disabled:opacity-40 transition-colors"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {isPlaying ? "Pause" : "Play Rute"}
@@ -181,21 +181,21 @@ export function TelemetryMap({
               setIsPlaying(false);
               setCursorIndex(Math.max(0, geoLogs.length - 1));
             }}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1 disabled:opacity-40"
+            className="px-3 py-1.5 rounded-md bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-[#F8FAFC] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-40 transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Semua Titik
+            <RotateCcw className="w-3.5 h-3.5 text-[#06B6D4]" /> Semua Titik
           </button>
         </div>
       </div>
 
       <div
         ref={containerRef}
-        className="w-full h-96 rounded-xl border border-slate-200 overflow-hidden z-0"
+        className="w-full h-96 rounded-md border border-[#334155] overflow-hidden z-0"
       />
 
       {geoLogs.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1 text-xs">
-          <span className="font-mono text-slate-600 shrink-0">
+          <span className="font-mono text-[#06B6D4] shrink-0">
             Titik {safeCursor + 1} / {geoLogs.length}
           </span>
           <input
@@ -207,11 +207,11 @@ export function TelemetryMap({
               setIsPlaying(false);
               setCursorIndex(Number(e.target.value));
             }}
-            className="flex-1 accent-amber-500"
+            className="flex-1 accent-[#F59E0B]"
             aria-label="Playback rute pergerakan"
           />
           {activeEntry && (
-            <span className="font-mono text-slate-700 shrink-0">
+            <span className="font-mono text-[#94A3B8] shrink-0">
               {activeEntry.location?.label ?? "GPS"} • {activeEntry.timestamp.slice(11, 19)}Z
             </span>
           )}

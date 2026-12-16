@@ -59,6 +59,7 @@ import {
   triggerFileDownload,
   type WatchZone,
 } from "../utils";
+import { WisanggeniMark, WisanggeniWordmark } from "@/shared";
 import { TelemetryMap } from "./telemetry-map";
 
 type DashboardTab = "feed" | "chat_map" | "media" | "device" | "commands";
@@ -97,45 +98,45 @@ function TargetPickerCard({
       type="button"
       onClick={onSelect}
       onDoubleClick={onEnter}
-      className={`w-full px-4 py-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 group ${
+      className={`w-full px-4 py-3 rounded-md border text-left transition-all flex items-center justify-between gap-3 group ${
         isSelected
-          ? "bg-amber-500/12 border-amber-400/80 shadow-[0_0_0_1px_rgba(251,191,36,0.2)]"
-          : "bg-slate-950/75 border-slate-800/90 hover:border-slate-700 hover:bg-slate-900/90"
+          ? "bg-[#1E293B] border-[#F59E0B] shadow-[0_0_24px_rgba(245,158,11,0.15)]"
+          : "bg-[#090D16] border-[#334155] hover:border-[#06B6D4]/70 hover:bg-[#1E293B]/70"
       }`}
     >
       <div className="flex items-center gap-3.5 min-w-0">
         <div
-          className={`w-10 h-10 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
+          className={`w-10 h-10 rounded-md font-display font-bold text-xs flex items-center justify-center shrink-0 border transition-colors ${
             isSelected
-              ? "bg-amber-500 text-slate-950"
-              : "bg-slate-800/90 text-slate-200 group-hover:bg-slate-700"
+              ? "bg-[#F59E0B] text-[#090D16] border-[#F59E0B]"
+              : "bg-[#111827] text-[#F8FAFC] border-[#334155] group-hover:border-[#06B6D4]/60"
           }`}
         >
           {getTargetInitials(target)}
         </div>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-bold text-white truncate">
+            <span className="text-sm font-semibold text-[#F8FAFC] truncate">
               {target.user_name ?? target.user_id}
             </span>
-            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-slate-800/90 text-amber-300 border border-slate-700/70">
+            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#111827] text-[#F59E0B] border border-[#334155]">
               {target.user_id}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-400 font-mono">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#94A3B8] font-mono">
             <span className="inline-flex items-center gap-1 truncate">
-              <Phone className="w-3 h-3 text-slate-500 shrink-0" />
+              <Phone className="w-3 h-3 text-[#06B6D4] shrink-0" />
               {target.deviceInfo?.phoneNumber ?? "-"}
             </span>
             {target.deviceInfo?.model && (
               <span className="inline-flex items-center gap-1 truncate max-w-[180px]">
-                <Smartphone className="w-3 h-3 text-slate-500 shrink-0" />
+                <Smartphone className="w-3 h-3 text-[#94A3B8] shrink-0" />
                 {target.deviceInfo.model}
               </span>
             )}
             <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-              {target.location?.label ?? "Lokasi belum tersedia"}
+              <MapPin className="w-3 h-3 text-[#06B6D4] shrink-0" />
+              {target.location?.label ?? "Lokasi belum terpetakan"}
             </span>
           </div>
         </div>
@@ -143,16 +144,16 @@ function TargetPickerCard({
 
       <div className="shrink-0 flex flex-col items-end gap-1">
         {isSelected ? (
-          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500 text-slate-950">
-            Dipilih
+          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B] text-[#090D16]">
+            Simpul Terpilih
           </span>
         ) : (
-          <span className="text-[11px] font-semibold text-slate-400 group-hover:text-amber-300 transition-colors">
+          <span className="text-[11px] font-medium text-[#94A3B8] group-hover:text-[#06B6D4] transition-colors">
             Pilih
           </span>
         )}
         {battery !== undefined && (
-          <span className="text-[10px] font-mono text-slate-500">Bat {battery}%</span>
+          <span className="text-[10px] font-mono text-[#94A3B8]">Daya {battery}%</span>
         )}
       </div>
     </button>
@@ -557,25 +558,28 @@ export function AdminDashboard() {
   ];
 
   const settingsModal = settingsOpen && (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4 text-slate-900">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Settings className="w-5 h-5 text-slate-700" />
-            <h2 className="text-base font-bold">Pengaturan</h2>
+    <div className="fixed inset-0 z-50 bg-[#090D16]/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-[#111827] rounded-md border border-[#334155] shadow-2xl max-w-lg w-full p-6 space-y-5 text-[#F8FAFC]">
+        <div className="flex items-center justify-between border-b border-[#334155] pb-3.5">
+          <div className="flex items-center gap-2.5">
+            <Settings className="w-4 h-4 text-[#06B6D4]" />
+            <h2 className="font-display text-base font-bold text-[#F8FAFC]">
+              Pengaturan Sistem WISANGGENI
+            </h2>
           </div>
           <button
             type="button"
             onClick={() => setSettingsOpen(false)}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"
+            aria-label="Tutup pengaturan"
+            className="p-1.5 rounded-md hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700">
-            Auto-Polling Interval
+          <label className="block text-xs font-semibold text-[#94A3B8]">
+            Auto-Polling Interval Telemetri
           </label>
           <select
             value={pollIntervalSec}
@@ -584,7 +588,7 @@ export function AdminDashboard() {
               setPollIntervalSec(val);
               persistConfig({ pollIntervalSec: val });
             }}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"
+            className="w-full px-3 py-2.5 rounded-md border border-[#334155] text-sm bg-[#090D16] text-[#F8FAFC] focus:outline-none focus:border-[#06B6D4]"
           >
             <option value={0}>Nonaktif (Manual Refresh)</option>
             <option value={5}>Setiap 5 Detik</option>
@@ -596,7 +600,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setSettingsOpen(false)}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="px-4 py-2 rounded-md border border-[#334155] bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-[#F8FAFC] transition-colors"
           >
             Tutup
           </button>
@@ -606,9 +610,9 @@ export function AdminDashboard() {
               if (selectedUser) loadData();
               setSettingsOpen(false);
             }}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+            className="px-4 py-2 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#090D16] text-xs font-bold transition-colors"
           >
-            Simpan & Muat Ulang
+            Simpan &amp; Muat Ulang
           </button>
         </div>
       </div>
@@ -616,30 +620,31 @@ export function AdminDashboard() {
   );
 
   const threadModal = threadChatId && (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full flex flex-col max-h-[85vh] text-slate-900">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 bg-[#090D16]/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-[#111827] rounded-md border border-[#334155] shadow-2xl max-w-2xl w-full flex flex-col max-h-[85vh] text-[#F8FAFC]">
+        <div className="px-5 py-4 border-b border-[#334155] flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 font-bold">
-              Conversation Thread
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#06B6D4] font-semibold">
+              Saluran Percakapan Terpantau
             </span>
-            <h3 className="text-sm font-bold text-slate-900">{threadChatId}</h3>
+            <h3 className="font-display text-sm font-bold text-[#F8FAFC]">{threadChatId}</h3>
           </div>
           <button
             type="button"
             onClick={() => setThreadChatId(null)}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"
+            aria-label="Tutup percakapan"
+            className="p-1.5 rounded-md hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50">
+        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#090D16]">
           {threadLoading ? (
-            <p className="text-xs text-slate-500 text-center py-8">Memuat percakapan...</p>
+            <p className="text-xs text-[#94A3B8] text-center py-8">Memuat percakapan...</p>
           ) : threadMessages.length === 0 ? (
-            <p className="text-xs text-slate-500 text-center py-8">
-              Tidak ada pesan pada thread ini.
+            <p className="text-xs text-[#94A3B8] text-center py-8">
+              Tidak ada pesan tercatat pada saluran ini.
             </p>
           ) : (
             threadMessages.map((m) => {
@@ -650,19 +655,21 @@ export function AdminDashboard() {
                   className={`flex flex-col ${isSelectedSender ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-xs space-y-1 shadow-xs ${
+                    className={`max-w-[80%] rounded-md px-4 py-2.5 text-xs space-y-1 border ${
                       isSelectedSender
-                        ? "bg-slate-900 text-white"
-                        : "bg-white text-slate-900 border border-slate-200"
+                        ? "bg-[#1E293B] border-[#F59E0B]/60 text-[#F8FAFC]"
+                        : "bg-[#111827] border-[#334155] text-[#F8FAFC]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3 text-[10px] font-bold opacity-75">
-                      <span>{m.user_name ?? m.sender_id ?? m.user_id}</span>
+                    <div className="flex items-center justify-between gap-3 text-[10px] font-semibold text-[#94A3B8]">
+                      <span className={isSelectedSender ? "text-[#F59E0B]" : "text-[#06B6D4]"}>
+                        {m.user_name ?? m.sender_id ?? m.user_id}
+                      </span>
                       <span className="font-mono">{m.timestamp.slice(11, 19)}Z</span>
                     </div>
-                    <p className="text-sm leading-snug">{m.message}</p>
+                    <p className="text-sm leading-snug text-[#F8FAFC]">{m.message}</p>
                     {m.location && (
-                      <p className="text-[10px] font-mono opacity-75 flex items-center gap-1 pt-0.5">
+                      <p className="text-[10px] font-mono text-[#06B6D4] flex items-center gap-1 pt-0.5">
                         <MapPin className="w-3 h-3" /> {m.location.label ?? "GPS"} (
                         {m.location.latitude.toFixed(4)}, {m.location.longitude.toFixed(4)})
                       </p>
@@ -676,19 +683,19 @@ export function AdminDashboard() {
 
         <form
           onSubmit={handleSendThreadReply}
-          className="p-3.5 border-t border-slate-200 bg-white flex items-center gap-2 rounded-b-2xl"
+          className="p-3.5 border-t border-[#334155] bg-[#111827] flex items-center gap-2 rounded-b-md"
         >
           <input
             type="text"
             value={threadReplyText}
             onChange={(e) => setThreadReplyText(e.target.value)}
-            placeholder="Kirim pesan ke thread ini..."
-            className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+            placeholder="Kirim instruksi atau pesan ke saluran ini..."
+            className="flex-1 px-3.5 py-2 rounded-md border border-[#334155] bg-[#090D16] text-xs text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:outline-none focus:border-[#06B6D4]"
           />
           <button
             type="submit"
             disabled={sendingReply || !threadReplyText.trim()}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-2 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#090D16] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" /> Kirim
           </button>
@@ -698,7 +705,7 @@ export function AdminDashboard() {
   );
 
   // =========================================================================
-  // STAGE 1: HALAMAN PILIH TARGET (Search-First Command Console, Tanpa Header)
+  // STAGE 1: HALAMAN DEPAN WISANGGENI (Tanpa Header, Search-First Database)
   // =========================================================================
   if (!selectedUser) {
     const trimmedQuery = targetSearch.trim();
@@ -713,60 +720,55 @@ export function AdminDashboard() {
     };
 
     return (
-      <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col overflow-hidden">
+      <div className="relative min-h-screen bg-[#090D16] text-[#F8FAFC] flex flex-col overflow-hidden">
         {settingsModal}
 
-        {/* Subtle tactical coordinate backdrop */}
+        {/* Latar jaringan taktis Obsidian Void + kisi garis baja & pendaran tipis */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 opacity-35"
+          className="pointer-events-none fixed inset-0 opacity-40"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.12), transparent 55%), linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px)",
-            backgroundSize: "100% 100%, 40px 40px, 40px 40px",
+              "radial-gradient(circle at 50% 18%, rgba(6, 182, 212, 0.08), transparent 52%), radial-gradient(circle at 50% 24%, rgba(245, 158, 11, 0.07), transparent 45%), linear-gradient(to right, rgba(51, 65, 85, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(51, 65, 85, 0.22) 1px, transparent 1px)",
+            backgroundSize: "100% 100%, 100% 100%, 44px 44px, 44px 44px",
           }}
         />
 
-        {/* Floating compact settings trigger (tanpa header bar) */}
+        {/* Tombol pengaturan ringkas mengambang di pojok kanan atas (tanpa header bar) */}
         <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="px-3.5 py-2 rounded-full bg-slate-900/85 hover:bg-slate-800 backdrop-blur-md border border-slate-700/80 text-slate-200 text-xs font-semibold flex items-center gap-2 shadow-lg transition-colors"
+            className="px-3.5 py-2 rounded-md bg-[#111827]/90 hover:bg-[#1E293B] backdrop-blur-md border border-[#334155] text-[#F8FAFC] text-xs font-semibold flex items-center gap-2 transition-colors"
           >
-            <Settings className="w-3.5 h-3.5 text-amber-400" />
+            <Settings className="w-3.5 h-3.5 text-[#06B6D4]" />
             <span>Pengaturan</span>
           </button>
         </div>
 
         <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-12 sm:px-6">
           <div className="w-full max-w-2xl space-y-6">
-            {/* Typographic hero lockup */}
-            <div className="text-center space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-mono text-slate-300 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            {/* Identitas Resmi WISANGGENI */}
+            <div className="flex flex-col items-center space-y-3">
+              <WisanggeniWordmark markSize={84} />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111827] border border-[#334155] text-[11px] font-mono text-[#94A3B8]">
+                <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                 <span>
                   {targetsLoading && !isSearching
-                    ? "Menghubungkan database target..."
-                    : `${targetsTotal.toLocaleString("id-ID")} Target Terdaftar`}
+                    ? "Memverifikasi basis data simpul..."
+                    : `${targetsTotal.toLocaleString("id-ID")} Simpul Target Terdaftar`}
                 </span>
+                <span className="text-[#334155]">•</span>
+                <span className="text-[#06B6D4]">Intelligence Beyond Illusion</span>
               </div>
-
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                Pusat Pemantauan Target
-              </h1>
-              <p className="text-sm text-slate-400 max-w-lg mx-auto">
-                Cari perangkat atau akun target langsung dari database untuk membuka telemetri, peta
-                lokasi, percakapan, dan kendali jarak jauh.
-              </p>
             </div>
 
             {statusBanner && (
               <div
-                className={`p-3.5 rounded-xl border text-xs flex items-center gap-2.5 ${
+                className={`p-3.5 rounded-md border text-xs flex items-center gap-2.5 ${
                   statusBanner.type === "ok"
-                    ? "bg-emerald-950/70 border-emerald-700 text-emerald-200"
-                    : "bg-rose-950/70 border-rose-700 text-rose-200"
+                    ? "bg-[#111827] border-[#10B981] text-[#10B981]"
+                    : "bg-[#111827] border-[#EF4444] text-[#EF4444]"
                 }`}
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -774,12 +776,11 @@ export function AdminDashboard() {
               </div>
             )}
 
-            {/* Elevated Command-Palette Launcher */}
-            <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_24px_80px_-16px_rgba(0,0,0,0.85)] ring-1 ring-white/[0.04] overflow-hidden">
-              {/* Integrated Search Bar */}
-              <div className="p-4 sm:p-5 border-b border-slate-800/80 bg-slate-950/40">
+            {/* Konsol Pencarian Target WISANGGENI */}
+            <div className="bg-[#111827] border border-[#334155] rounded-md shadow-2xl overflow-hidden">
+              <div className="p-4 sm:p-5 border-b border-[#334155] bg-[#090D16]/60">
                 <div className="relative flex items-center group">
-                  <Search className="w-4 h-4 text-slate-400 group-focus-within:text-amber-400 transition-colors absolute left-4 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#94A3B8] group-focus-within:text-[#06B6D4] transition-colors absolute left-4 pointer-events-none" />
                   <input
                     type="text"
                     value={targetSearch}
@@ -797,13 +798,13 @@ export function AdminDashboard() {
                         enterTargetDashboard(selectedPreviewTarget);
                       }
                     }}
-                    placeholder="Cari berdasarkan nama, UID, atau nomor HP..."
-                    aria-label="Cari target di database"
-                    className="w-full pl-11 pr-20 py-3.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/80 focus:ring-2 focus:ring-amber-400/20 transition-all"
+                    placeholder="Cari simpul target berdasarkan nama, UID, atau nomor HP..."
+                    aria-label="Cari target di basis data"
+                    className="w-full pl-11 pr-20 py-3.5 rounded-md bg-[#090D16] border border-[#334155] text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:outline-none focus:border-[#06B6D4] transition-colors"
                   />
                   <div className="absolute right-3 flex items-center gap-1.5">
                     {targetsLoading && isSearching && (
-                      <RefreshCw className="w-4 h-4 text-amber-400 animate-spin" />
+                      <RefreshCw className="w-4 h-4 text-[#06B6D4] animate-spin" />
                     )}
                     {targetSearch && (
                       <button
@@ -814,7 +815,7 @@ export function AdminDashboard() {
                           setSelectedPreviewTarget(null);
                         }}
                         aria-label="Hapus pencarian"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        className="p-1.5 rounded-md text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1E293B] transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -823,35 +824,35 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Dynamic Content Zone: Search Results OR Recent History */}
+              {/* Zona Hasil Pencarian / Riwayat Simpul Terakhir */}
               <div className="p-4 sm:p-5 space-y-3">
                 {isSearching ? (
                   <>
-                    <div className="flex items-center justify-between text-xs text-slate-400">
-                      <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-amber-400" />
+                    <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+                      <span className="font-semibold text-[#F8FAFC] flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#06B6D4]" />
                         {targetsLoading
-                          ? "Mencari di database..."
+                          ? "Memindai basis data simpul..."
                           : `Hasil Pencarian (${searchTotal.toLocaleString("id-ID")} cocok)`}
                       </span>
                       {searchTotal > TARGET_SEARCH_PAGE_SIZE && (
-                        <span className="font-mono text-[11px]">
+                        <span className="font-mono text-[11px] text-[#06B6D4]">
                           Halaman {targetPage} / {totalSearchPages}
                         </span>
                       )}
                     </div>
 
                     {!targetsLoading && apiTargets.length === 0 ? (
-                      <div className="py-8 px-4 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center space-y-1.5">
-                        <p className="text-sm font-semibold text-slate-200">
-                          Target tidak ditemukan
+                      <div className="py-8 px-4 rounded-md bg-[#090D16] border border-[#334155] text-center space-y-1.5">
+                        <p className="font-display text-sm font-semibold text-[#F8FAFC]">
+                          Simpul target tidak ditemukan
                         </p>
-                        <p className="text-xs text-slate-400">
-                          Tidak ada data yang cocok dengan{" "}
-                          <span className="text-amber-300 font-mono">
+                        <p className="text-xs text-[#94A3B8]">
+                          Tidak ada entitas yang cocok dengan{" "}
+                          <span className="text-[#F59E0B] font-mono">
                             &ldquo;{trimmedQuery}&rdquo;
                           </span>
-                          . Coba cek ejaan nama, UID, atau nomor HP lain.
+                          . Periksa kembali nama, UID, atau nomor telepon.
                         </p>
                       </div>
                     ) : (
@@ -874,7 +875,7 @@ export function AdminDashboard() {
                           type="button"
                           disabled={targetPage <= 1 || targetsLoading}
                           onClick={() => setTargetPage((p) => Math.max(1, p - 1))}
-                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-slate-600 text-xs font-semibold text-slate-200 disabled:opacity-40 inline-flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-md bg-[#090D16] border border-[#334155] hover:bg-[#1E293B] text-xs font-semibold text-[#F8FAFC] disabled:opacity-40 inline-flex items-center gap-1"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
                         </button>
@@ -882,7 +883,7 @@ export function AdminDashboard() {
                           type="button"
                           disabled={targetPage >= totalSearchPages || targetsLoading}
                           onClick={() => setTargetPage((p) => Math.min(totalSearchPages, p + 1))}
-                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-slate-600 text-xs font-semibold text-slate-200 disabled:opacity-40 inline-flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-md bg-[#090D16] border border-[#334155] hover:bg-[#1E293B] text-xs font-semibold text-[#F8FAFC] disabled:opacity-40 inline-flex items-center gap-1"
                         >
                           Berikutnya <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -892,14 +893,14 @@ export function AdminDashboard() {
                 ) : (
                   <>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-300 inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" /> Terakhir Dipantau
+                      <span className="font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#F59E0B]" /> Simpul Terakhir Dipantau
                       </span>
                       {recentTargets.length > 0 && (
                         <button
                           type="button"
                           onClick={clearRecentTargets}
-                          className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+                          className="text-[11px] text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
                         >
                           Bersihkan riwayat
                         </button>
@@ -907,19 +908,20 @@ export function AdminDashboard() {
                     </div>
 
                     {recentTargets.length === 0 ? (
-                      <div className="p-5 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 space-y-3">
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          Mulai dengan mengetik kata kunci di kolom pencarian di atas. Target yang
-                          pernah Anda pantau akan otomatis muncul di sini untuk akses cepat.
+                      <div className="p-5 rounded-md bg-[#090D16] border border-dashed border-[#334155] space-y-3">
+                        <p className="text-xs text-[#94A3B8] leading-relaxed">
+                          Masukkan kata kunci pada bilah pencarian untuk memetakan simpul target
+                          dari basis data. Simpul yang pernah dibuka akan tercatat di sini untuk
+                          akses cepat.
                         </p>
-                        <div className="flex flex-wrap gap-2 text-[11px] font-mono text-slate-400">
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
-                            Nama Lengkap
+                        <div className="flex flex-wrap gap-2 text-[11px] font-mono text-[#94A3B8]">
+                          <span className="px-2.5 py-1 rounded bg-[#111827] border border-[#334155]">
+                            Nama Entitas
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
-                            UID Target
+                          <span className="px-2.5 py-1 rounded bg-[#111827] border border-[#334155]">
+                            UID Simpul
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                          <span className="px-2.5 py-1 rounded bg-[#111827] border border-[#334155]">
                             Nomor Telepon
                           </span>
                         </div>
@@ -941,29 +943,29 @@ export function AdminDashboard() {
                 )}
               </div>
 
-              {/* Readiness Footer Dock & Primary CTA */}
-              <div className="px-4 py-4 sm:px-5 bg-slate-950/75 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              {/* Footer Kesiapan Simpul & Aksi Masuk Pusat Kendali */}
+              <div className="px-4 py-4 sm:px-5 bg-[#090D16]/85 border-t border-[#334155] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 {selectedPreviewTarget ? (
                   <div className="min-w-0 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] flex items-center justify-center shrink-0">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">
+                      <p className="text-xs font-semibold text-[#F8FAFC] truncate">
                         {selectedPreviewTarget.user_name ?? selectedPreviewTarget.user_id}{" "}
-                        <span className="font-mono text-amber-300 font-normal">
+                        <span className="font-mono text-[#F59E0B] font-normal">
                           ({selectedPreviewTarget.user_id})
                         </span>
                       </p>
-                      <p className="text-[11px] font-mono text-slate-400 truncate">
+                      <p className="text-[11px] font-mono text-[#94A3B8] truncate">
                         {selectedPreviewTarget.deviceInfo?.model ?? "-"} •{" "}
-                        {selectedPreviewTarget.location?.label ?? "Lokasi belum tersedia"}
+                        {selectedPreviewTarget.location?.label ?? "Lokasi belum terpetakan"}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500">
-                    Pilih salah satu target terlebih dahulu untuk melanjutkan.
+                  <p className="text-xs text-[#94A3B8]">
+                    Pilih salah satu simpul target untuk membuka Pusat Kendali.
                   </p>
                 )}
 
@@ -975,9 +977,9 @@ export function AdminDashboard() {
                       enterTargetDashboard(selectedPreviewTarget);
                     }
                   }}
-                  className="shrink-0 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15 transition-all disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed"
+                  className="shrink-0 px-5 py-2.5 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#090D16] font-display font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:bg-[#1E293B] disabled:text-[#94A3B8] disabled:border disabled:border-[#334155] disabled:cursor-not-allowed"
                 >
-                  <span>Masuk ke Dashboard</span>
+                  <span>Masuk Pusat Kendali</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -989,49 +991,53 @@ export function AdminDashboard() {
   }
 
   // =========================================================================
-  // STAGE 2: DASHBOARD DENGAN LAYOUT TOPBAR (100% LIVE API)
+  // STAGE 2: WISANGGENI COMMAND CENTER — DARK-FIRST TACTICAL UI
   // =========================================================================
   const deviceQ = deviceSearch.trim().toLowerCase();
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#090D16] text-[#F8FAFC] flex flex-col">
       {settingsModal}
       {threadModal}
 
-      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+      <header className="bg-[#111827] text-[#F8FAFC] border-b border-[#334155] sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-sm shrink-0">
-              {(selectedTarget?.name ?? selectedUser)
-                .split(" ")
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-2 pr-3.5 border-r border-[#334155] shrink-0">
+              <WisanggeniMark size={34} />
+              <div className="hidden sm:block leading-none">
+                <span className="font-display text-xs font-bold tracking-[0.15em] text-[#F8FAFC] block">
+                  WISANGGENI
+                </span>
+                <span className="text-[9px] font-mono text-[#06B6D4] uppercase tracking-wider">
+                  Command Center
+                </span>
+              </div>
             </div>
+
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-white truncate">
+                <span className="font-display text-sm font-bold text-[#F8FAFC] truncate">
                   {selectedTarget?.name ?? selectedUser}
                 </span>
-                <span className="text-[11px] font-mono text-amber-300">({selectedUser})</span>
+                <span className="text-[11px] font-mono text-[#F59E0B]">({selectedUser})</span>
                 <span
-                  className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border ${
                     selectedTarget?.appState === "FOREGROUND"
-                      ? "bg-emerald-500/20 text-emerald-300"
-                      : "bg-slate-800 text-slate-300"
+                      ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40"
+                      : "bg-[#1E293B] text-[#94A3B8] border-[#334155]"
                   }`}
                 >
                   {selectedTarget?.appState ?? "ACTIVE"}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono text-slate-300">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono text-[#94A3B8]">
                 <span>{selectedTarget?.model ?? "-"}</span>
-                <span>•</span>
+                <span className="text-[#334155]">•</span>
                 <span>{selectedTarget?.phoneNumber ?? "-"}</span>
-                <span>•</span>
+                <span className="text-[#334155]">•</span>
                 <span>
-                  {selectedTarget?.locationLabel ?? "-"} (
+                  {selectedTarget?.locationLabel ?? "-"} (Daya{" "}
                   {selectedTarget?.battery !== undefined ? `${selectedTarget.battery}%` : "-"})
                 </span>
               </div>
@@ -1045,31 +1051,31 @@ export function AdminDashboard() {
                 setSelectedUser(null);
                 setStatusBanner(null);
               }}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-md bg-[#1E293B] hover:bg-[#334155] text-[#F8FAFC] text-xs font-semibold border border-[#334155] flex items-center gap-1.5 transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Ganti Target
+              <ArrowLeft className="w-3.5 h-3.5 text-[#06B6D4]" /> Ganti Simpul
             </button>
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-md bg-[#1E293B] hover:bg-[#334155] text-[#F8FAFC] text-xs font-semibold border border-[#334155] flex items-center gap-1.5 transition-colors"
             >
-              <Settings className="w-3.5 h-3.5 text-emerald-400" />
+              <Settings className="w-3.5 h-3.5 text-[#06B6D4]" />
               Pengaturan
             </button>
             <button
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3 py-1.5 rounded-md bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#090D16] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              Refresh
+              Sinkronkan
             </button>
           </div>
         </div>
 
-        <div className="bg-slate-950/60 border-t border-slate-800">
+        <div className="bg-[#090D16] border-t border-[#334155]">
           <nav className="max-w-7xl mx-auto px-4 md:px-6 flex items-center gap-1 overflow-x-auto">
             {navTabs.map((tab) => (
               <button
@@ -1078,8 +1084,8 @@ export function AdminDashboard() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-2.5 text-xs font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? "border-amber-400 text-amber-300 bg-slate-900/60"
-                    : "border-transparent text-slate-400 hover:text-slate-200"
+                    ? "border-[#06B6D4] text-[#06B6D4] bg-[#111827]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F8FAFC]"
                 }`}
               >
                 {tab.icon}
@@ -1093,10 +1099,10 @@ export function AdminDashboard() {
       <main className="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6">
         {statusBanner && (
           <div
-            className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
+            className={`p-3.5 rounded-md border text-xs flex items-center gap-2 ${
               statusBanner.type === "ok"
-                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                : "bg-rose-50 border-rose-200 text-rose-800"
+                ? "bg-[#111827] border-[#10B981] text-[#10B981]"
+                : "bg-[#111827] border-[#EF4444] text-[#EF4444]"
             }`}
           >
             {statusBanner.type === "ok" ? (
@@ -1112,25 +1118,37 @@ export function AdminDashboard() {
         {activeTab === "feed" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <p className="text-xs text-slate-500 font-semibold uppercase">Total Log Target</p>
-                <p className="text-2xl font-bold mt-1">{filteredLogs.length}</p>
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4">
+                <p className="text-[11px] text-[#94A3B8] font-semibold uppercase tracking-wider">
+                  Total Log Telemetri
+                </p>
+                <p className="font-mono text-2xl font-bold mt-1 text-[#F8FAFC]">
+                  {filteredLogs.length}
+                </p>
               </div>
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <p className="text-xs text-slate-500 font-semibold uppercase">Pesan Chat</p>
-                <p className="text-2xl font-bold mt-1">{chatLogs.length}</p>
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4">
+                <p className="text-[11px] text-[#94A3B8] font-semibold uppercase tracking-wider">
+                  Rekaman Pesan Chat
+                </p>
+                <p className="font-mono text-2xl font-bold mt-1 text-[#06B6D4]">
+                  {chatLogs.length}
+                </p>
               </div>
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <p className="text-xs text-slate-500 font-semibold uppercase">Media Terekam</p>
-                <p className="text-2xl font-bold mt-1">{mediaLogs.length}</p>
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4">
+                <p className="text-[11px] text-[#94A3B8] font-semibold uppercase tracking-wider">
+                  Bukti Media Terekam
+                </p>
+                <p className="font-mono text-2xl font-bold mt-1 text-[#F59E0B]">
+                  {mediaLogs.length}
+                </p>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[#111827] rounded-md border border-[#334155] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={feedSearch}
@@ -1138,8 +1156,8 @@ export function AdminDashboard() {
                         setFeedSearch(e.target.value);
                         setFeedPage(1);
                       }}
-                      placeholder="Cari log..."
-                      className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs w-48 bg-white"
+                      placeholder="Saring log..."
+                      className="pl-8 pr-3 py-1.5 rounded-md border border-[#334155] text-xs w-48 bg-[#090D16] text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:outline-none focus:border-[#06B6D4]"
                     />
                   </div>
                   <select
@@ -1148,7 +1166,7 @@ export function AdminDashboard() {
                       setEventFilter(e.target.value as TelemetryEventType | "ALL");
                       setFeedPage(1);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="px-2.5 py-1.5 rounded-md border border-[#334155] text-xs bg-[#090D16] text-[#F8FAFC] focus:outline-none focus:border-[#06B6D4]"
                   >
                     <option value="ALL">Semua Tipe Event</option>
                     {[
@@ -1179,7 +1197,7 @@ export function AdminDashboard() {
                       setFeedPageSize(Number(e.target.value));
                       setFeedPage(1);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="px-2.5 py-1.5 rounded-md border border-[#334155] text-xs bg-[#090D16] text-[#F8FAFC] focus:outline-none focus:border-[#06B6D4]"
                   >
                     <option value={10}>10 / hal</option>
                     <option value={25}>25 / hal</option>
@@ -1197,9 +1215,9 @@ export function AdminDashboard() {
                         "text/csv;charset=utf-8"
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-md border border-[#334155] bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-[#F8FAFC] flex items-center gap-1 transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" /> CSV
+                    <Download className="w-3.5 h-3.5 text-[#06B6D4]" /> CSV
                   </button>
                   <button
                     type="button"
@@ -1210,81 +1228,86 @@ export function AdminDashboard() {
                         "application/json"
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-md border border-[#334155] bg-[#1E293B] hover:bg-[#334155] text-xs font-semibold text-[#F8FAFC] flex items-center gap-1 transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" /> JSON
+                    <Download className="w-3.5 h-3.5 text-[#06B6D4]" /> JSON
                   </button>
                   <button
                     type="button"
                     onClick={handleExportManifest}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-md bg-[#10B981]/15 hover:bg-[#10B981]/25 border border-[#10B981]/50 text-[#10B981] text-xs font-semibold flex items-center gap-1 transition-colors"
                     title="Ekspor bukti dengan hash kriptografis SHA-256"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> SHA-256 Manifest
+                    <ShieldCheck className="w-3.5 h-3.5" /> SHA-256 Manifest
                   </button>
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#334155]">
                 {paginatedFeedLogs.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500">
-                    Belum ada log untuk filter ini.
+                  <div className="p-8 text-center text-sm text-[#94A3B8]">
+                    Belum ada log tercatat untuk filter ini.
                   </div>
                 ) : (
                   paginatedFeedLogs.map((log) => (
-                    <div key={log.id} className="p-4 space-y-1.5">
+                    <div
+                      key={log.id}
+                      className="p-4 space-y-2 hover:bg-[#1E293B]/50 transition-colors"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-mono font-bold text-[11px]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#090D16] border border-[#334155] text-[#F59E0B] font-mono font-bold text-[10px]">
                             {log.type}
                           </span>
-                          <span className="font-bold text-slate-900">
+                          <span className="font-semibold text-[#F8FAFC]">
                             {log.user_name ?? log.user_id}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-[11px] text-[#94A3B8]">
                           {new Date(log.timestamp).toISOString()}
                         </span>
                       </div>
 
                       {log.message && (
-                        <p className="text-sm text-slate-800 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                        <p className="text-sm text-[#F8FAFC] bg-[#090D16] p-2.5 rounded-md border border-[#334155]">
                           {log.message}
                         </p>
                       )}
                       {log.state && (
-                        <p className="text-xs font-mono text-indigo-700">
+                        <p className="text-xs font-mono text-[#06B6D4]">
                           App State: <strong>{log.state}</strong>
                         </p>
                       )}
                       {log.clipboardText && (
-                        <p className="text-xs font-mono bg-amber-50 text-amber-900 p-2 rounded border border-amber-200">
+                        <p className="text-xs font-mono bg-[#090D16] text-[#F59E0B] p-2 rounded-md border border-[#F59E0B]/40">
                           Clipboard: {log.clipboardText}
                         </p>
                       )}
                       {log.notification && (
-                        <p className="text-xs bg-indigo-50 text-indigo-900 p-2.5 rounded-lg border border-indigo-200">
-                          <strong>[{log.notification.appName ?? "Notif"}]</strong>{" "}
+                        <p className="text-xs bg-[#090D16] text-[#F8FAFC] p-2.5 rounded-md border border-[#06B6D4]/40">
+                          <strong className="text-[#06B6D4]">
+                            [{log.notification.appName ?? "Notif"}]
+                          </strong>{" "}
                           {log.notification.title}: {log.notification.text}
                         </p>
                       )}
                       {log.geofence && (
-                        <p className="text-xs font-mono bg-emerald-50 text-emerald-900 p-2 rounded border border-emerald-200">
+                        <p className="text-xs font-mono bg-[#090D16] text-[#10B981] p-2 rounded-md border border-[#10B981]/40">
                           Geofence: {log.geofence.zoneName ?? "-"} • Status:{" "}
                           <strong>{log.geofence.status ?? "-"}</strong> (
                           {log.geofence.distanceKm ?? 0} km)
                         </p>
                       )}
                       {log.securityAlert && (
-                        <p className="text-xs font-mono bg-rose-50 text-rose-900 p-2 rounded border border-rose-200">
+                        <p className="text-xs font-mono bg-[#090D16] text-[#EF4444] p-2 rounded-md border border-[#EF4444]/50">
                           Security Alert ({log.securityAlert.alertType ?? "CHECK"}):{" "}
                           {log.securityAlert.details ?? "-"}
                         </p>
                       )}
                       {log.deviceInfo && (
-                        <p className="text-[11px] font-mono text-slate-500">
-                          {log.deviceInfo.model ?? "-"} • {log.deviceInfo.phoneNumber ?? "-"} • Bat:{" "}
-                          {log.deviceInfo.batteryLevel ?? "-"}% •{" "}
+                        <p className="text-[11px] font-mono text-[#94A3B8]">
+                          {log.deviceInfo.model ?? "-"} • {log.deviceInfo.phoneNumber ?? "-"} •
+                          Daya: {log.deviceInfo.batteryLevel ?? "-"}% •{" "}
                           {log.location
                             ? `${log.location.label ?? ""} (${log.location.latitude.toFixed(4)}, ${log.location.longitude.toFixed(4)})`
                             : "No GPS"}
@@ -1296,16 +1319,16 @@ export function AdminDashboard() {
               </div>
 
               {filteredLogs.length > 0 && (
-                <div className="px-5 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 bg-slate-50">
-                  <span>
-                    Halaman {safeFeedPage} dari {totalFeedPages} ({filteredLogs.length} log)
+                <div className="px-5 py-3 border-t border-[#334155] flex items-center justify-between text-xs text-[#94A3B8] bg-[#090D16]">
+                  <span className="font-mono">
+                    Halaman {safeFeedPage} / {totalFeedPages} ({filteredLogs.length} log)
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={safeFeedPage <= 1}
                       onClick={() => setFeedPage((p) => Math.max(1, p - 1))}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-md border border-[#334155] bg-[#111827] hover:bg-[#1E293B] text-[#F8FAFC] disabled:opacity-40 flex items-center gap-1"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" /> Prev
                     </button>
@@ -1313,7 +1336,7 @@ export function AdminDashboard() {
                       type="button"
                       disabled={safeFeedPage >= totalFeedPages}
                       onClick={() => setFeedPage((p) => Math.min(totalFeedPages, p + 1))}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-md border border-[#334155] bg-[#111827] hover:bg-[#1E293B] text-[#F8FAFC] disabled:opacity-40 flex items-center gap-1"
                     >
                       Next <ChevronRight className="w-3.5 h-3.5" />
                     </button>
@@ -1328,17 +1351,18 @@ export function AdminDashboard() {
         {activeTab === "chat_map" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-rose-600" /> Geofence Watch Zone (
+                  <span className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#EF4444]" /> Perimeter Geofence (
                     {geofenceHits.length} titik di dalam zona)
                   </span>
-                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-[#94A3B8] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={watchZoneEnabled}
                       onChange={(e) => setWatchZoneEnabled(e.target.checked)}
+                      className="accent-[#06B6D4]"
                     />
                     Aktif
                   </label>
@@ -1363,7 +1387,7 @@ export function AdminDashboard() {
                         }));
                       }
                     }}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white"
+                    className="px-2.5 py-1.5 rounded-md border border-[#334155] bg-[#090D16] text-[#F8FAFC]"
                   >
                     <option value="Zona Pantau Jakarta Pusat">Jakarta Pusat</option>
                     <option value="Zona Pantau Bandung">Bandung</option>
@@ -1371,7 +1395,7 @@ export function AdminDashboard() {
                     <option value="Zona Pantau Yogyakarta">Yogyakarta</option>
                   </select>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-slate-500">Radius (km):</span>
+                    <span className="text-[#94A3B8]">Radius (km):</span>
                     <input
                       type="number"
                       min={1}
@@ -1383,32 +1407,32 @@ export function AdminDashboard() {
                           radiusKm: Math.max(1, Number(e.target.value)),
                         }))
                       }
-                      className="w-16 px-2 py-1 rounded-lg border border-slate-200 font-mono"
+                      className="w-16 px-2 py-1 rounded-md border border-[#334155] bg-[#090D16] text-[#F8FAFC] font-mono"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-amber-600" /> Co-Location Lintas Target (≤ 20km,
-                    ≤ 2 jam)
+                  <span className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-[#F59E0B]" /> Korelasi Kedekatan Spasial (&le;
+                    20km, &le; 2 jam)
                   </span>
-                  <span className="text-xs font-mono font-bold text-amber-700">
+                  <span className="text-xs font-mono font-bold text-[#F59E0B]">
                     {coLocationMatches.length} deteksi
                   </span>
                 </div>
                 {coLocationMatches.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    Tidak ada target lain yang terdeteksi berdekatan dengan {selectedUser}.
+                  <p className="text-xs text-[#94A3B8]">
+                    Belum terindikasi entitas lain yang berdekatan dengan {selectedUser}.
                   </p>
                 ) : (
                   <div className="space-y-1.5 max-h-20 overflow-y-auto">
                     {coLocationMatches.map((m, idx) => (
                       <div
                         key={idx}
-                        className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-mono text-amber-900"
+                        className="px-2.5 py-1.5 rounded-md bg-[#090D16] border border-[#F59E0B]/40 text-[11px] font-mono text-[#F59E0B]"
                       >
                         Berdekatan dengan <strong>{m.otherUserName}</strong> ({m.otherUserId}) •
                         jarak {m.distanceKm} km • selisih {m.timeDiffMinutes} mnt ({m.locationLabel}
@@ -1423,9 +1447,9 @@ export function AdminDashboard() {
             <TelemetryMap logs={targetAllLogs} watchZone={watchZoneEnabled ? watchZone : null} />
 
             {liveThreads.length > 0 && (
-              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-                <h3 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                  <MessageSquare className="w-4 h-4 text-indigo-600" /> Thread Chat Aktif
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-2.5">
+                <h3 className="font-display text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                  <MessageSquare className="w-4 h-4 text-[#06B6D4]" /> Saluran Percakapan Aktif
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {liveThreads.map((th) => (
@@ -1433,10 +1457,10 @@ export function AdminDashboard() {
                       key={th.id}
                       type="button"
                       onClick={() => openChatThread(th.id)}
-                      className="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-left text-xs space-y-0.5"
+                      className="px-3 py-2 rounded-md bg-[#090D16] hover:bg-[#1E293B] border border-[#334155] hover:border-[#06B6D4] text-left text-xs space-y-0.5 transition-colors"
                     >
-                      <div className="font-bold text-indigo-900">{th.id}</div>
-                      <div className="text-[11px] text-indigo-700 truncate max-w-xs">
+                      <div className="font-mono font-bold text-[#06B6D4]">{th.id}</div>
+                      <div className="text-[11px] text-[#94A3B8] truncate max-w-xs">
                         {th.lastMessage}
                       </div>
                     </button>
@@ -1445,21 +1469,23 @@ export function AdminDashboard() {
               </div>
             )}
 
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-indigo-600" />
-                <h2 className="text-sm font-bold">Riwayat Percakapan & Lokasi</h2>
+            <div className="bg-[#111827] rounded-md border border-[#334155] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#334155] flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-[#06B6D4]" />
+                <h2 className="font-display text-sm font-bold text-[#F8FAFC]">
+                  Riwayat Percakapan &amp; Koordinat Lokasi
+                </h2>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#334155]">
                 {chatLogs.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500">
-                    Tidak ada pesan chat untuk target ini.
+                  <div className="p-8 text-center text-sm text-[#94A3B8]">
+                    Tidak ada pesan chat tercatat untuk target ini.
                   </div>
                 ) : (
                   chatLogs.map((c) => (
-                    <div key={c.id} className="p-4 space-y-2">
+                    <div key={c.id} className="p-4 space-y-2 hover:bg-[#1E293B]/40">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-bold text-slate-900">
+                        <span className="font-bold text-[#F8FAFC]">
                           {c.user_name ?? c.sender_id} → {c.receiver_id ?? "-"}
                         </span>
                         <div className="flex items-center gap-2">
@@ -1467,35 +1493,35 @@ export function AdminDashboard() {
                             <button
                               type="button"
                               onClick={() => openChatThread(c.chat_id!)}
-                              className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-[11px]"
+                              className="px-2.5 py-1 rounded-md bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-[#06B6D4] font-semibold text-[11px]"
                             >
-                              Lihat Thread ({c.chat_id})
+                              Buka Saluran ({c.chat_id})
                             </button>
                           )}
-                          <span className="font-mono text-[11px] text-slate-400">
+                          <span className="font-mono text-[11px] text-[#94A3B8]">
                             {c.timestamp}
                           </span>
                         </div>
                       </div>
-                      <p className="text-sm text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                      <p className="text-sm text-[#F8FAFC] bg-[#090D16] p-3 rounded-md border border-[#334155]">
                         {c.message}
                       </p>
-                      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-600">
+                      <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#94A3B8]">
                         {c.deviceInfo?.phoneNumber && (
                           <span className="flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-emerald-600" />
+                            <Phone className="w-3 h-3 text-[#10B981]" />
                             {c.deviceInfo.phoneNumber}
                           </span>
                         )}
                         {c.deviceInfo?.model && (
                           <span className="flex items-center gap-1">
-                            <Smartphone className="w-3 h-3 text-indigo-600" />
+                            <Smartphone className="w-3 h-3 text-[#06B6D4]" />
                             {c.deviceInfo.model}
                           </span>
                         )}
                         {c.location && (
-                          <span className="flex items-center gap-1 text-amber-700 font-semibold">
-                            <MapPin className="w-3 h-3 text-amber-600" />
+                          <span className="flex items-center gap-1 text-[#F59E0B] font-semibold">
+                            <MapPin className="w-3 h-3 text-[#F59E0B]" />
                             {c.location.label ?? "GPS"} ({c.location.latitude.toFixed(4)},{" "}
                             {c.location.longitude.toFixed(4)})
                           </span>
@@ -1513,25 +1539,25 @@ export function AdminDashboard() {
         {activeTab === "media" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {mediaLogs.length === 0 ? (
-              <div className="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-                Belum ada media snapshot atau rekaman audio untuk target ini.
+              <div className="col-span-full bg-[#111827] rounded-md border border-[#334155] p-8 text-center text-sm text-[#94A3B8]">
+                Belum ada media snapshot atau rekaman audio tercatat untuk target ini.
               </div>
             ) : (
               mediaLogs.map((m) => (
                 <div
                   key={m.id}
-                  className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3"
+                  className="bg-[#111827] rounded-md border border-[#334155] p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <span className="font-bold text-[#F8FAFC] flex items-center gap-1.5">
                       {m.type === "SNAPSHOT" ? (
-                        <Camera className="w-4 h-4 text-amber-600" />
+                        <Camera className="w-4 h-4 text-[#F59E0B]" />
                       ) : (
-                        <Mic className="w-4 h-4 text-indigo-600" />
+                        <Mic className="w-4 h-4 text-[#06B6D4]" />
                       )}
                       {m.type} — {m.user_name ?? m.user_id}
                     </span>
-                    <span className="font-mono text-slate-400">{m.timestamp}</span>
+                    <span className="font-mono text-[#94A3B8]">{m.timestamp}</span>
                   </div>
 
                   {m.type === "SNAPSHOT" && m.imageUrl && (
@@ -1539,13 +1565,13 @@ export function AdminDashboard() {
                     <img
                       src={resolveMediaUrl(apiBaseUrl, m.imageUrl)}
                       alt={`Snapshot ${m.user_id}`}
-                      className="w-full h-56 object-cover rounded-lg border border-slate-200 bg-slate-900"
+                      className="w-full h-56 object-cover rounded-md border border-[#334155] bg-[#090D16]"
                     />
                   )}
 
                   {m.type === "AUDIO" && m.audioUrl && (
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-                      <p className="text-xs font-mono text-slate-600 truncate">
+                    <div className="p-3 rounded-md bg-[#090D16] border border-[#334155] space-y-2">
+                      <p className="text-xs font-mono text-[#94A3B8] truncate">
                         File: {m.audioUrl.split("/").pop() ?? "Rekaman Audio"}
                       </p>
                       <audio
@@ -1606,10 +1632,10 @@ export function AdminDashboard() {
                     key={t.id}
                     type="button"
                     onClick={() => setDeviceSubTab(t.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border ${
+                    className={`px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
                       deviceSubTab === t.id
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        ? "bg-[#1E293B] text-[#F59E0B] border-[#F59E0B]"
+                        : "bg-[#111827] text-[#94A3B8] border-[#334155] hover:bg-[#1E293B] hover:text-[#F8FAFC]"
                     }`}
                   >
                     {t.icon} {t.label}
@@ -1618,21 +1644,23 @@ export function AdminDashboard() {
               </div>
 
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={deviceSearch}
                   onChange={(e) => setDeviceSearch(e.target.value)}
-                  placeholder="Cari data perangkat..."
-                  className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white w-56"
+                  placeholder="Cari parameter perangkat..."
+                  className="pl-8 pr-3 py-2 rounded-md border border-[#334155] text-xs bg-[#090D16] text-[#F8FAFC] placeholder:text-[#94A3B8]/60 w-56 focus:outline-none focus:border-[#06B6D4]"
                 />
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-[#111827] rounded-md border border-[#334155] p-5">
               {deviceSubTab === "contacts" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">Buku Kontak Tersinkronisasi</h3>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
+                    Buku Kontak Tersinkronisasi
+                  </h3>
                   {targetAllLogs
                     .filter((l) => l.type === "CONTACTS" && l.contacts)
                     .flatMap((l) => l.contacts ?? [])
@@ -1645,10 +1673,10 @@ export function AdminDashboard() {
                     .map((c, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex justify-between text-xs"
+                        className="p-2.5 rounded-md bg-[#090D16] border border-[#334155] flex justify-between text-xs"
                       >
-                        <span className="font-semibold">{c.name}</span>
-                        <span className="font-mono text-slate-600">{c.phone}</span>
+                        <span className="font-semibold text-[#F8FAFC]">{c.name}</span>
+                        <span className="font-mono text-[#06B6D4]">{c.phone}</span>
                       </div>
                     ))}
                 </div>
@@ -1656,7 +1684,9 @@ export function AdminDashboard() {
 
               {deviceSubTab === "apps" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">Daftar Aplikasi Terinstal</h3>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
+                    Daftar Aplikasi Terinstal
+                  </h3>
                   {targetAllLogs
                     .filter((l) => l.type === "INSTALLED_APPS" && l.apps)
                     .flatMap((l) => l.apps ?? [])
@@ -1669,12 +1699,12 @@ export function AdminDashboard() {
                     .map((a, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex justify-between text-xs"
+                        className="p-2.5 rounded-md bg-[#090D16] border border-[#334155] flex justify-between text-xs"
                       >
-                        <span className="font-semibold">
-                          {a.appName} <span className="text-slate-400">v{a.version}</span>
+                        <span className="font-semibold text-[#F8FAFC]">
+                          {a.appName} <span className="text-[#94A3B8]">v{a.version}</span>
                         </span>
-                        <span className="font-mono text-slate-600">{a.packageName}</span>
+                        <span className="font-mono text-[#94A3B8]">{a.packageName}</span>
                       </div>
                     ))}
                 </div>
@@ -1682,7 +1712,9 @@ export function AdminDashboard() {
 
               {deviceSubTab === "calls" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">Riwayat Panggilan</h3>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
+                    Riwayat Panggilan
+                  </h3>
                   {targetAllLogs
                     .filter((l) => l.type === "CALL_LOGS" && l.callLogs)
                     .flatMap((l) => l.callLogs ?? [])
@@ -1695,12 +1727,13 @@ export function AdminDashboard() {
                     .map((c, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex justify-between text-xs"
+                        className="p-2.5 rounded-md bg-[#090D16] border border-[#334155] flex justify-between text-xs"
                       >
-                        <span>
-                          <strong>{c.name ?? c.number}</strong> ({c.type})
+                        <span className="text-[#F8FAFC]">
+                          <strong>{c.name ?? c.number}</strong>{" "}
+                          <span className="text-[#06B6D4]">({c.type})</span>
                         </span>
-                        <span className="font-mono text-slate-600">
+                        <span className="font-mono text-[#94A3B8]">
                           {c.durationSec}s • {c.timestamp}
                         </span>
                       </div>
@@ -1710,7 +1743,9 @@ export function AdminDashboard() {
 
               {deviceSubTab === "sms" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">Kotak Masuk SMS</h3>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
+                    Kotak Masuk SMS
+                  </h3>
                   {targetAllLogs
                     .filter((l) => l.type === "SMS_INBOX" && l.smsList)
                     .flatMap((l) => l.smsList ?? [])
@@ -1723,15 +1758,15 @@ export function AdminDashboard() {
                     .map((s, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-lg bg-slate-50 border border-slate-100 space-y-1 text-xs"
+                        className="p-3 rounded-md bg-[#090D16] border border-[#334155] space-y-1 text-xs"
                       >
-                        <div className="flex justify-between font-bold text-slate-800">
-                          <span>{s.sender}</span>
-                          <span className="font-mono font-normal text-slate-400">
+                        <div className="flex justify-between font-bold text-[#F8FAFC]">
+                          <span className="text-[#06B6D4]">{s.sender}</span>
+                          <span className="font-mono font-normal text-[#94A3B8]">
                             {s.timestamp}
                           </span>
                         </div>
-                        <p className="text-slate-700">{s.body}</p>
+                        <p className="text-[#F8FAFC]">{s.body}</p>
                       </div>
                     ))}
                 </div>
@@ -1739,7 +1774,9 @@ export function AdminDashboard() {
 
               {deviceSubTab === "clipboard" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">Log Clipboard</h3>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
+                    Log Clipboard
+                  </h3>
                   {targetAllLogs
                     .filter(
                       (l) =>
@@ -1749,7 +1786,7 @@ export function AdminDashboard() {
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs font-mono text-amber-900"
+                        className="p-3 rounded-md bg-[#090D16] border border-[#F59E0B]/40 text-xs font-mono text-[#F59E0B]"
                       >
                         {l.clipboardText}
                       </div>
@@ -1759,7 +1796,7 @@ export function AdminDashboard() {
 
               {deviceSubTab === "notifications" && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-bold mb-3">
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-3">
                     Notifikasi Real-Time (`NOTIFICATION_INTERCEPTION`)
                   </h3>
                   {targetAllLogs
@@ -1772,17 +1809,17 @@ export function AdminDashboard() {
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-xs space-y-1"
+                        className="p-3 rounded-md bg-[#090D16] border border-[#06B6D4]/40 text-xs space-y-1"
                       >
-                        <div className="flex justify-between font-bold text-indigo-950">
-                          <span>
+                        <div className="flex justify-between font-bold text-[#F8FAFC]">
+                          <span className="text-[#06B6D4]">
                             {l.notification?.appName ?? "App"} — {l.notification?.title}
                           </span>
-                          <span className="font-mono font-normal text-indigo-600">
+                          <span className="font-mono font-normal text-[#94A3B8]">
                             {l.timestamp}
                           </span>
                         </div>
-                        <p className="text-indigo-900">{l.notification?.text}</p>
+                        <p className="text-[#F8FAFC]">{l.notification?.text}</p>
                       </div>
                     ))}
                 </div>
@@ -1790,24 +1827,24 @@ export function AdminDashboard() {
 
               {deviceSubTab === "security" && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-bold mb-2">
-                    Laporan Keamanan (`SECURITY_ALERT`) & Geofence (`GEOFENCE`)
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] mb-2">
+                    Laporan Keamanan (`SECURITY_ALERT`) &amp; Geofence (`GEOFENCE`)
                   </h3>
                   {targetAllLogs
                     .filter((l) => l.type === "SECURITY_ALERT" || l.type === "GEOFENCE")
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1"
+                        className="p-3 rounded-md bg-[#090D16] border border-[#334155] text-xs space-y-1"
                       >
-                        <div className="flex justify-between font-bold text-slate-900">
+                        <div className="flex justify-between font-bold text-[#F8FAFC]">
                           <span>{l.type}</span>
-                          <span className="font-mono font-normal text-slate-500">
+                          <span className="font-mono font-normal text-[#94A3B8]">
                             {l.timestamp}
                           </span>
                         </div>
                         {l.securityAlert && (
-                          <p className="font-mono text-rose-800">
+                          <p className="font-mono text-[#EF4444]">
                             {l.securityAlert.alertType} • Emulator:{" "}
                             {String(Boolean(l.securityAlert.isEmulator))} • Root:{" "}
                             {String(Boolean(l.securityAlert.isRooted))} •{" "}
@@ -1815,7 +1852,7 @@ export function AdminDashboard() {
                           </p>
                         )}
                         {l.geofence && (
-                          <p className="font-mono text-emerald-800">
+                          <p className="font-mono text-[#10B981]">
                             Zone: {l.geofence.zoneName} • Status: {l.geofence.status} • Jarak:{" "}
                             {l.geofence.distanceKm ?? 0} km
                           </p>
@@ -1832,14 +1869,23 @@ export function AdminDashboard() {
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1"
+                        className="p-4 rounded-md bg-[#090D16] border border-[#334155] text-xs space-y-1 text-[#94A3B8]"
                       >
-                        <p className="font-bold text-slate-900">SIM Info</p>
+                        <p className="font-display font-bold text-[#F8FAFC]">Informasi SIM</p>
                         <p>
-                          Operator: {l.simInfo?.carrier} ({l.simInfo?.countryIso})
+                          Operator:{" "}
+                          <span className="text-[#F8FAFC]">
+                            {l.simInfo?.carrier} ({l.simInfo?.countryIso})
+                          </span>
                         </p>
-                        <p>Nomor: {l.simInfo?.phoneNumber}</p>
-                        <p>Status: {l.simInfo?.simState}</p>
+                        <p>
+                          Nomor:{" "}
+                          <span className="font-mono text-[#06B6D4]">{l.simInfo?.phoneNumber}</span>
+                        </p>
+                        <p>
+                          Status:{" "}
+                          <span className="font-mono text-[#10B981]">{l.simInfo?.simState}</span>
+                        </p>
                       </div>
                     ))}
                   {targetAllLogs
@@ -1847,12 +1893,20 @@ export function AdminDashboard() {
                     .map((l) => (
                       <div
                         key={l.id}
-                        className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1"
+                        className="p-4 rounded-md bg-[#090D16] border border-[#334155] text-xs space-y-1 text-[#94A3B8]"
                       >
-                        <p className="font-bold text-slate-900">Wi-Fi Info</p>
-                        <p>SSID: {l.wifiInfo?.ssid}</p>
-                        <p>BSSID: {l.wifiInfo?.bssid}</p>
-                        <p>RSSI: {l.wifiInfo?.rssi} dBm</p>
+                        <p className="font-display font-bold text-[#F8FAFC]">Koneksi Wi-Fi</p>
+                        <p>
+                          SSID: <span className="font-mono text-[#06B6D4]">{l.wifiInfo?.ssid}</span>
+                        </p>
+                        <p>
+                          BSSID:{" "}
+                          <span className="font-mono text-[#F8FAFC]">{l.wifiInfo?.bssid}</span>
+                        </p>
+                        <p>
+                          RSSI:{" "}
+                          <span className="font-mono text-[#F59E0B]">{l.wifiInfo?.rssi} dBm</span>
+                        </p>
                       </div>
                     ))}
                 </div>
@@ -1864,13 +1918,13 @@ export function AdminDashboard() {
         {/* TAB 5: COMMAND PANEL */}
         {activeTab === "commands" && (
           <div className="space-y-5">
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div className="bg-[#111827] rounded-md border border-[#334155] p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  C&C Command Control Panel (Target: {selectedUser})
+                <h2 className="font-display text-sm font-bold text-[#F8FAFC]">
+                  Pusat Kendali Perintah Jarak Jauh (Simpul: {selectedUser})
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Kirim dan antrekan perintah jarak jauh ke perangkat target.
+                <p className="text-xs text-[#94A3B8]">
+                  Kirim instruksi operasional secara langsung ke perangkat target yang sedang aktif.
                 </p>
               </div>
             </div>
@@ -1879,23 +1933,23 @@ export function AdminDashboard() {
               {ADMIN_COMMANDS.map((cmd) => (
                 <div
                   key={cmd.action}
-                  className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4"
+                  className="bg-[#111827] rounded-md border border-[#334155] p-5 flex flex-col justify-between gap-4 hover:border-[#06B6D4]/50 transition-colors"
                 >
                   <div className="space-y-1">
-                    <p className="font-bold text-sm text-slate-900">{cmd.label}</p>
-                    <p className="text-[11px] font-mono text-slate-500">{cmd.action}</p>
-                    <p className="text-xs text-slate-600">{cmd.description}</p>
+                    <p className="font-display font-bold text-sm text-[#F8FAFC]">{cmd.label}</p>
+                    <p className="text-[11px] font-mono text-[#06B6D4]">{cmd.action}</p>
+                    <p className="text-xs text-[#94A3B8]">{cmd.description}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCommand(cmd.action, cmd.dangerous)}
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+                    className={`w-full py-2.5 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                       cmd.dangerous
-                        ? "bg-rose-600 hover:bg-rose-700 text-white"
-                        : "bg-slate-900 hover:bg-slate-800 text-white"
+                        ? "bg-[#EF4444] hover:bg-[#EF4444]/90 text-[#F8FAFC]"
+                        : "bg-[#1E293B] hover:bg-[#F59E0B] text-[#F8FAFC] hover:text-[#090D16] border border-[#334155] hover:border-[#F59E0B]"
                     }`}
                   >
-                    <Send className="w-3.5 h-3.5" /> Kirim {cmd.label}
+                    <Send className="w-3.5 h-3.5" /> Eksekusi {cmd.label}
                   </button>
                 </div>
               ))}
