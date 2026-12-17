@@ -1,13 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   ADMIN_COMMANDS,
   buildEvidenceManifest,
   buildLogsCsv,
   detectCoLocations,
   evaluateGeofenceHits,
+  fetchAdminCommands,
+  fetchRegisteredUsers,
   haversineDistanceKm,
   normalizeBaseUrl,
   resolveMediaUrl,
+  sendAdminCommand,
   type TelemetryLogEntry,
 } from "@/features/admin-monitoring";
 
@@ -101,5 +104,75 @@ describe("Admin Monitoring Frontend Client & Utils", () => {
     expect(manifest.algorithm).toBe("SHA-256");
     expect(manifest.sha256).toHaveLength(64);
     expect(manifest.recordCount).toBe(2);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("integrates GET /api/admin/commands, GET /api/users, and command_id from POST /api/admin/command", async () => {
+    const mockFetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            command_id: 42,
+            message: "Command CAPTURE_PHOTO queued for target_01",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              id: 42,
+              user_id: "target_01",
+              action: "CAPTURE_PHOTO",
+              status: "PENDING",
+              created_at: "2026-12-17T10:00:00.000Z",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            {
+              user_id: "target_01",
+              user_name: "Andi Pratama",
+              phoneNumber: "+62 811-0001-001",
+            },
+          ]),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+
+    const queued = await sendAdminCommand(
+      "https://backend-unicorn.sundawa.net",
+      "target_01",
+      "CAPTURE_PHOTO"
+    );
+    expect(queued.command_id).toBe(42);
+    expect(queued.message).toContain("CAPTURE_PHOTO");
+
+    const cmds = await fetchAdminCommands("https://backend-unicorn.sundawa.net", "target_01");
+    expect(cmds).toHaveLength(1);
+    expect(cmds[0].status).toBe("PENDING");
+    expect(mockFetch).toHaveBeenNthCalledWith(
+      2,
+      "https://backend-unicorn.sundawa.net/api/admin/commands?user_id=target_01",
+      expect.objectContaining({ method: "GET" })
+    );
+
+    const users = await fetchRegisteredUsers("https://backend-unicorn.sundawa.net");
+    expect(users).toHaveLength(1);
+    expect(users[0].user_id).toBe("target_01");
+    expect(mockFetch).toHaveBeenNthCalledWith(
+      3,
+      "https://backend-unicorn.sundawa.net/api/users",
+      expect.objectContaining({ method: "GET" })
+    );
   });
 });

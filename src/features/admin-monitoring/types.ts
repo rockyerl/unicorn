@@ -122,6 +122,16 @@ export interface CommandDefinition {
 export interface TargetSummaryApiItem {
   user_id: string;
   user_name?: string;
+  phoneNumber?: string;
+  lastSeen?: string;
+  deviceInfo?: DeviceInfoPayload;
+  location?: GeoLocation;
+}
+
+export interface RegisteredUserItem {
+  user_id: string;
+  user_name?: string;
+  phoneNumber?: string;
   lastSeen?: string;
   deviceInfo?: DeviceInfoPayload;
   location?: GeoLocation;
@@ -139,6 +149,24 @@ export interface ChatThreadSummary {
   lastMessage: string;
   lastTimestamp: string;
   participants: string[];
+}
+
+export type CommandStatus = "PENDING" | "DELIVERED" | "EXECUTED" | "FAILED";
+
+export interface CommandRecord {
+  id?: number | string;
+  command_id?: number | string;
+  user_id: string;
+  action: CommandAction;
+  status: CommandStatus;
+  error_message?: string | null;
+  created_at: string;
+  executed_at?: string | null;
+}
+
+export interface SendCommandResponse {
+  command_id?: number | string;
+  message: string;
 }
 
 export const ADMIN_COMMANDS: CommandDefinition[] = [

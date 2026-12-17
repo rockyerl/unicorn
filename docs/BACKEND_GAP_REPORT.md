@@ -186,3 +186,13 @@ Integrasi **Frontend Admin ↔ Backend PostgreSQL ↔ Mobile App** dinyatakan si
 2. Buka **Admin Monitoring Dashboard** → Halaman **Pilih Target** langsung menampilkan akun yang baru didaftarkan lengkap dengan model HP, baterai, dan lokasi terakhir.
 3. Kirim pesan chat antar akun di mobile → Pesan masuk ke `GET /api/chats`, `GET /api/chats/{chat_id}`, **Live Feed**, dan titik koordinatnya muncul di **Peta Leaflet**.
 4. Kirim command dari **Command Panel** admin (misalnya `CHECK_CLIPBOARD` atau `CAPTURE_PHOTO`) → Mobile menerima (via polling/FCM/WebSocket), mengeksekusi, dan mengunggah hasil ke `/api/telemetry` atau `/api/uploads` → Hasil tampil di tab **Data Perangkat** atau **Media Viewer**.
+
+---
+
+## 6. Pembaruan Verifikasi Backend Live (2026-12-17)
+
+Pada pengecekan ulang terhadap `https://backend-unicorn.sundawa.net/docs-json`, seluruh kekurangan backend pada bagian **2 & 3** di atas **sudah selesai diimplementasikan ke PostgreSQL (17 route aktif)** dan status `(Dummy/Mock allowed)` telah dihapus:
+
+- **Endpoint Mobile Baru Sudah Aktif:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/users`, `POST /api/device/register`, `GET /api/device/commands`, `POST /api/device/commands/{command_id}/ack`, `POST /api/telemetry`, dan `POST /api/uploads`.
+- **Endpoint Admin Sudah PostgreSQL:** `GET /api/admin/targets`, `GET /api/admin/monitoring`, `POST /api/admin/command` (kini mengembalikan `{ command_id, message }`), serta endpoint baru `GET /api/admin/commands` (riwayat & status eksekusi command).
+- **Integrasi Frontend WISANGGENI:** Seluruh endpoint admin (`targets`, `monitoring`, `chats`, `admin/command`, `admin/commands`, `users`, `uploads`) sudah terhubung penuh dengan **Frontend WISANGGENI**. Data aktual di `/api/admin/targets` saat ini kosong (`total: 0`) menunggu pengguna mendaftar melalui aplikasi mobile (`POST /api/auth/register`).

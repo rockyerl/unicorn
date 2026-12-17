@@ -22,12 +22,14 @@ Dokumen ini adalah kontrak API aktif yang digunakan oleh **Frontend Admin Monito
 
 | Method | Endpoint                        | Tujuan di Frontend                                                                                                                                                    |
 | :----- | :------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/api/admin/targets`            | Mengisi halaman **Pilih Target** (Stage 1) dengan pencarian `?q=` dan paginasi `?page=1&limit=50`.                                                                    |
+| `GET`  | `/api/admin/targets`            | Mengisi halaman **Pilih Target** (Stage 1) dengan pencarian `?q=` dan paginasi `?page=1&limit=8` (serta `limit=1` untuk total count).                                 |
 | `GET`  | `/api/admin/monitoring`         | Mengambil log telemetri (`?limit=500`, opsional `user_id`) untuk KPI, **Live Feed**, **Chat & Peta Rute**, **Co-Location**, **Media Viewer**, dan **Data Perangkat**. |
-| `GET`  | `/api/chats`                    | Mengambil daftar thread chat aktif (`?user_id=...`) pada sub-daftar **Conversation Thread**.                                                                          |
+| `GET`  | `/api/users`                    | Mengambil daftar pengguna terdaftar untuk membuka atau memulai saluran chat 2 arah antar target di tab **Chat & Peta**.                                               |
+| `GET`  | `/api/chats`                    | Mengambil daftar thread chat aktif (`?user_id=...`) pada sub-daftar **Saluran Percakapan Aktif**.                                                                     |
 | `GET`  | `/api/chats/{chat_id}`          | Mengambil riwayat percakapan 2 arah saat Admin membuka thread di tab **Chat & Peta**.                                                                                 |
 | `POST` | `/api/chats/{chat_id}/messages` | Mengirim pesan chat dari panel admin ke thread `chat_id` terkait.                                                                                                     |
-| `POST` | `/api/admin/command`            | Mengirim salah satu dari 12 perintah remote C&C dari **Command Panel** ke target terpilih.                                                                            |
+| `POST` | `/api/admin/command`            | Mengirim salah satu dari 12 perintah remote C&C dari **Command Panel** ke target terpilih (`{ command_id, message }`).                                                |
+| `GET`  | `/api/admin/commands`           | Mengambil riwayat & status eksekusi perintah C&C dari PostgreSQL (`?user_id=...`) di **Command Panel**.                                                               |
 | `GET`  | `/uploads/{filename}`           | Mengakses file gambar (`SNAPSHOT`) dan rekaman audio (`AUDIO`) pada **Media Viewer**.                                                                                 |
 
 ---
@@ -223,9 +225,17 @@ Dipanggil saat Admin menekan tombol perintah di **Command Panel**.
 
 ```json
 {
+  "command_id": 1,
   "message": "Command CAPTURE_PHOTO queued for target_01"
 }
 ```
+
+---
+
+### G. `GET /api/admin/commands` & `GET /api/users`
+
+- `GET /api/admin/commands?user_id=target_01` mengembalikan array riwayat perintah dari PostgreSQL berurutan `created_at DESC` dengan status (`PENDING`, `DELIVERED`, `EXECUTED`, `FAILED`), `created_at`, `executed_at`, dan opsional `error_message`.
+- `GET /api/users` mengembalikan daftar profil pengguna mobile yang terdaftar di PostgreSQL untuk memulai saluran percakapan `chat_{uidA}_{uidB}`.
 
 ---
 

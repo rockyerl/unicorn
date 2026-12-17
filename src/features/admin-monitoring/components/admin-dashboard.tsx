@@ -38,15 +38,20 @@ import {
   ADMIN_COMMANDS,
   type ChatThreadSummary,
   type CommandAction,
+  type CommandRecord,
+  type CommandStatus,
+  type RegisteredUserItem,
   type TargetSummaryApiItem,
   type TelemetryEventType,
   type TelemetryLogEntry,
 } from "../types";
 import {
+  fetchAdminCommands,
   fetchAdminTargets,
   fetchChatHistory,
   fetchChatThreads,
   fetchMonitoringLogsWithLatency,
+  fetchRegisteredUsers,
   resolveMediaUrl,
   sendAdminCommand,
   sendChatMessage,
@@ -79,6 +84,20 @@ function getTargetInitials(target: TargetSummaryApiItem): string {
     return `${words[0][0] ?? ""}${words[1][0] ?? ""}`.toUpperCase();
   }
   return label.slice(0, 2).toUpperCase() || "TG";
+}
+
+const COMMAND_STATUS_BADGE: Record<CommandStatus, string> = {
+  PENDING: "bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/40",
+  DELIVERED: "bg-[#06B6D4]/15 text-[#06B6D4] border-[#06B6D4]/40",
+  EXECUTED: "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40",
+  FAILED: "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/50",
+};
+
+function resolvePhoneDisplay(item?: {
+  phoneNumber?: string;
+  deviceInfo?: { phoneNumber?: string };
+}): string {
+  return item?.deviceInfo?.phoneNumber ?? item?.phoneNumber ?? "-";
 }
 
 function TargetPickerCard({
@@ -126,7 +145,7 @@ function TargetPickerCard({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#94A3B8] font-mono">
             <span className="inline-flex items-center gap-1 truncate">
               <Phone className="w-3 h-3 text-[#06B6D4] shrink-0" />
-              {target.deviceInfo?.phoneNumber ?? "-"}
+              {resolvePhoneDisplay(target)}
             </span>
             {target.deviceInfo?.model && (
               <span className="inline-flex items-center gap-1 truncate max-w-[180px]">
@@ -204,6 +223,11 @@ export function AdminDashboard() {
   const [threadReplyText, setThreadReplyText] = useState<string>("");
   const [sendingReply, setSendingReply] = useState<boolean>(false);
   const [liveThreads, setLiveThreads] = useState<ChatThreadSummary[]>([]);
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUserItem[]>([]);
+
+  // C&C Command History state (GET /api/admin/commands)
+  const [adminCommands, setAdminCommands] = useState<CommandRecord[]>([]);
+  const [commandsLoading, setCommandsLoading] = useState<boolean>(false);
 
   const [loading, setLoading] = useState(false);
   const [statusBanner, setStatusBanner] = useState<{ type: "ok" | "err"; text: string } | null>(
@@ -349,18 +373,33 @@ export function AdminDashboard() {
     };
   }, [apiBaseUrl, targetSearch, targetPage]);
 
+  const refreshCommands = useCallback(async () => {
+    if (!selectedUser) return;
+    setCommandsLoading(true);
+    try {
+      const cmds = await fetchAdminCommands(apiBaseUrl, selectedUser);
+      setAdminCommands(cmds);
+    } catch {
+      // ignore optional command history errors during background sync
+    } finally {
+      setCommandsLoading(false);
+    }
+  }, [apiBaseUrl, selectedUser]);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setStatusBanner(null);
     try {
       const res = await fetchMonitoringLogsWithLatency(apiBaseUrl, { limit: 500 });
       setLogs(res.logs);
-      try {
-        const threads = await fetchChatThreads(apiBaseUrl, selectedUser ?? undefined);
-        setLiveThreads(threads);
-      } catch {
-        // optional threads list
-      }
+      const [threadsRes, cmdsRes, usersRes] = await Promise.allSettled([
+        fetchChatThreads(apiBaseUrl, selectedUser ?? undefined),
+        selectedUser ? fetchAdminCommands(apiBaseUrl, selectedUser) : Promise.resolve([]),
+        fetchRegisteredUsers(apiBaseUrl),
+      ]);
+      if (threadsRes.status === "fulfilled") setLiveThreads(threadsRes.value);
+      if (cmdsRes.status === "fulfilled") setAdminCommands(cmdsRes.value);
+      if (usersRes.status === "fulfilled") setRegisteredUsers(usersRes.value);
     } catch (err) {
       setStatusBanner({
         type: "err",
@@ -399,6 +438,22 @@ export function AdminDashboard() {
         // ignore if empty
       });
 
+    fetchAdminCommands(apiBaseUrl, selectedUser)
+      .then((cmds) => {
+        if (!cancelled) setAdminCommands(cmds);
+      })
+      .catch(() => {
+        // ignore if empty
+      });
+
+    fetchRegisteredUsers(apiBaseUrl)
+      .then((users) => {
+        if (!cancelled) setRegisteredUsers(users);
+      })
+      .catch(() => {
+        // ignore if empty
+      });
+
     return () => {
       cancelled = true;
     };
@@ -426,7 +481,10 @@ export function AdminDashboard() {
       id: selectedUser,
       name: fromTargets?.user_name ?? userLogs[0]?.user_name ?? selectedUser,
       model: fromTargets?.deviceInfo?.model ?? latestWithDev?.deviceInfo?.model,
-      phoneNumber: fromTargets?.deviceInfo?.phoneNumber ?? latestWithDev?.deviceInfo?.phoneNumber,
+      phoneNumber:
+        fromTargets?.deviceInfo?.phoneNumber ??
+        fromTargets?.phoneNumber ??
+        latestWithDev?.deviceInfo?.phoneNumber,
       battery: fromTargets?.deviceInfo?.batteryLevel ?? latestWithDev?.deviceInfo?.batteryLevel,
       network: fromTargets?.deviceInfo?.networkType ?? latestWithDev?.deviceInfo?.networkType,
       locationLabel: fromTargets?.location?.label ?? latestWithLoc?.location?.label,
@@ -507,8 +565,13 @@ export function AdminDashboard() {
     if (!threadChatId || !threadReplyText.trim() || !selectedUser) return;
     setSendingReply(true);
     try {
+      const peerFromUsers = registeredUsers.find(
+        (u) => u.user_id !== selectedUser && threadChatId.includes(u.user_id)
+      )?.user_id;
       const receiverId =
         threadMessages.find((m) => m.sender_id && m.sender_id !== selectedUser)?.sender_id ??
+        peerFromUsers ??
+        registeredUsers.find((u) => u.user_id !== selectedUser)?.user_id ??
         "target_02";
       const created = await sendChatMessage(apiBaseUrl, threadChatId, {
         user_id: selectedUser,
@@ -540,7 +603,12 @@ export function AdminDashboard() {
     setStatusBanner(null);
     try {
       const res = await sendAdminCommand(apiBaseUrl, selectedUser, action);
-      setStatusBanner({ type: "ok", text: res.message || `Command ${action} terkirim.` });
+      const idLabel = res.command_id !== undefined ? ` (ID #${res.command_id})` : "";
+      setStatusBanner({
+        type: "ok",
+        text: `${res.message || `Command ${action} terkirim.`}${idLabel}`,
+      });
+      await refreshCommands();
     } catch (err) {
       setStatusBanner({
         type: "err",
@@ -554,7 +622,14 @@ export function AdminDashboard() {
     { id: "chat_map", label: "Chat & Peta", icon: <MapPin className="w-4 h-4" /> },
     { id: "media", label: "Media Viewer", icon: <ImageIcon className="w-4 h-4" /> },
     { id: "device", label: "Data Perangkat", icon: <Database className="w-4 h-4" /> },
-    { id: "commands", label: "Command Panel", icon: <Terminal className="w-4 h-4" /> },
+    {
+      id: "commands",
+      label:
+        adminCommands.length > 0
+          ? `Command Panel (${adminCommands.filter((c) => c.status === "PENDING").length || adminCommands.length})`
+          : "Command Panel",
+      icon: <Terminal className="w-4 h-4" />,
+    },
   ];
 
   const settingsModal = settingsOpen && (
@@ -958,8 +1033,9 @@ export function AdminDashboard() {
                         </span>
                       </p>
                       <p className="text-[11px] font-mono text-[#94A3B8] truncate">
-                        {selectedPreviewTarget.deviceInfo?.model ?? "-"} •{" "}
-                        {selectedPreviewTarget.location?.label ?? "Lokasi belum terpetakan"}
+                        {selectedPreviewTarget.deviceInfo?.model ??
+                          resolvePhoneDisplay(selectedPreviewTarget)}{" "}
+                        • {selectedPreviewTarget.location?.label ?? "Lokasi belum terpetakan"}
                       </p>
                     </div>
                   </div>
@@ -1049,6 +1125,10 @@ export function AdminDashboard() {
               type="button"
               onClick={() => {
                 setSelectedUser(null);
+                setThreadChatId(null);
+                setAdminCommands([]);
+                setLiveThreads([]);
+                setLogs([]);
                 setStatusBanner(null);
               }}
               className="px-3 py-1.5 rounded-md bg-[#1E293B] hover:bg-[#334155] text-[#F8FAFC] text-xs font-semibold border border-[#334155] flex items-center gap-1.5 transition-colors"
@@ -1446,26 +1526,65 @@ export function AdminDashboard() {
 
             <TelemetryMap logs={targetAllLogs} watchZone={watchZoneEnabled ? watchZone : null} />
 
-            {liveThreads.length > 0 && (
-              <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-2.5">
-                <h3 className="font-display text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
-                  <MessageSquare className="w-4 h-4 text-[#06B6D4]" /> Saluran Percakapan Aktif
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {liveThreads.map((th) => (
-                    <button
-                      key={th.id}
-                      type="button"
-                      onClick={() => openChatThread(th.id)}
-                      className="px-3 py-2 rounded-md bg-[#090D16] hover:bg-[#1E293B] border border-[#334155] hover:border-[#06B6D4] text-left text-xs space-y-0.5 transition-colors"
-                    >
-                      <div className="font-mono font-bold text-[#06B6D4]">{th.id}</div>
-                      <div className="text-[11px] text-[#94A3B8] truncate max-w-xs">
-                        {th.lastMessage}
-                      </div>
-                    </button>
-                  ))}
-                </div>
+            {(liveThreads.length > 0 ||
+              registeredUsers.some((u) => u.user_id !== selectedUser)) && (
+              <div className="bg-[#111827] rounded-md border border-[#334155] p-4 space-y-3">
+                {liveThreads.length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="font-display text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                      <MessageSquare className="w-4 h-4 text-[#06B6D4]" /> Saluran Percakapan Aktif
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {liveThreads.map((th) => (
+                        <button
+                          key={th.id}
+                          type="button"
+                          onClick={() => openChatThread(th.id)}
+                          className="px-3 py-2 rounded-md bg-[#090D16] hover:bg-[#1E293B] border border-[#334155] hover:border-[#06B6D4] text-left text-xs space-y-0.5 transition-colors"
+                        >
+                          <div className="font-mono font-bold text-[#06B6D4]">{th.id}</div>
+                          <div className="text-[11px] text-[#94A3B8] truncate max-w-xs">
+                            {th.lastMessage}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {registeredUsers.some((u) => u.user_id !== selectedUser) && (
+                  <div className="space-y-2">
+                    <h3 className="font-display text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-[#F59E0B]" /> Kontak Terdaftar (Buka / Mulai
+                      Saluran)
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {registeredUsers
+                        .filter((u) => u.user_id !== selectedUser)
+                        .map((peer) => {
+                          const directChatId = `chat_${[selectedUser, peer.user_id].sort().join("_")}`;
+                          return (
+                            <button
+                              key={peer.user_id}
+                              type="button"
+                              onClick={() => openChatThread(directChatId)}
+                              className="px-3 py-2 rounded-md bg-[#090D16] hover:bg-[#1E293B] border border-[#334155] hover:border-[#F59E0B] text-left text-xs space-y-0.5 transition-colors"
+                            >
+                              <div className="font-semibold text-[#F8FAFC]">
+                                {peer.user_name ?? peer.user_id}{" "}
+                                <span className="font-mono text-[10px] text-[#F59E0B]">
+                                  ({peer.user_id})
+                                </span>
+                              </div>
+                              <div className="font-mono text-[10px] text-[#94A3B8]">
+                                {resolvePhoneDisplay(peer)}
+                              </div>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1953,6 +2072,75 @@ export function AdminDashboard() {
                   </button>
                 </div>
               ))}
+            </div>
+
+            <div className="bg-[#111827] rounded-md border border-[#334155] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC]">
+                    Antrean &amp; Status Eksekusi Perintah
+                  </h3>
+                  <p className="text-xs text-[#94A3B8]">
+                    Pelacakan status pengiriman perintah ke simpul target (PENDING → DELIVERED →
+                    EXECUTED / FAILED).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={refreshCommands}
+                  disabled={commandsLoading}
+                  className="px-3 py-1.5 rounded-md bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-xs font-semibold text-[#F8FAFC] flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 text-[#06B6D4] ${commandsLoading ? "animate-spin" : ""}`}
+                  />
+                  Perbarui Status
+                </button>
+              </div>
+
+              {adminCommands.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#94A3B8]">
+                  Belum ada riwayat perintah yang diantrekan untuk simpul {selectedUser}.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#334155]">
+                  {adminCommands.map((rec, idx) => {
+                    const cmdId = rec.command_id ?? rec.id ?? idx + 1;
+                    const badgeClass =
+                      COMMAND_STATUS_BADGE[rec.status] ??
+                      "bg-[#1E293B] text-[#94A3B8] border-[#334155]";
+                    return (
+                      <div
+                        key={String(cmdId)}
+                        className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs hover:bg-[#1E293B]/40"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[#94A3B8]">#{cmdId}</span>
+                            <span className="font-mono font-bold text-[#06B6D4]">{rec.action}</span>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full border font-mono text-[10px] font-bold ${badgeClass}`}
+                            >
+                              {rec.status}
+                            </span>
+                          </div>
+                          {rec.error_message && (
+                            <p className="font-mono text-[11px] text-[#EF4444]">
+                              Error: {rec.error_message}
+                            </p>
+                          )}
+                        </div>
+                        <div className="font-mono text-[11px] text-[#94A3B8] flex flex-col sm:items-end gap-0.5">
+                          <span>Dibuat: {rec.created_at}</span>
+                          {rec.executed_at && (
+                            <span className="text-[#10B981]">Selesai: {rec.executed_at}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         )}

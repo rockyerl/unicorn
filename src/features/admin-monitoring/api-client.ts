@@ -1,9 +1,12 @@
 import type {
   ChatThreadSummary,
   CommandAction,
+  CommandRecord,
   DeviceInfoPayload,
   GeoLocation,
   PaginatedTargetsResponse,
+  RegisteredUserItem,
+  SendCommandResponse,
   TelemetryLogEntry,
 } from "./types";
 
@@ -161,11 +164,43 @@ export async function sendChatMessage(
   return (await res.json()) as TelemetryLogEntry;
 }
 
+export async function fetchRegisteredUsers(baseUrl: string): Promise<RegisteredUserItem[]> {
+  const { url, headers } = buildApiUrl(baseUrl, `/api/users`);
+  const res = await fetch(url, {
+    method: "GET",
+    headers: { Accept: "application/json", ...headers },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}: Gagal mengambil /api/users`);
+  }
+  const data = (await res.json()) as RegisteredUserItem[];
+  return Array.isArray(data) ? data : [];
+}
+
+export async function fetchAdminCommands(
+  baseUrl: string,
+  userId?: string
+): Promise<CommandRecord[]> {
+  const qs = userId ? `?user_id=${encodeURIComponent(userId)}` : "";
+  const { url, headers } = buildApiUrl(baseUrl, `/api/admin/commands${qs}`);
+  const res = await fetch(url, {
+    method: "GET",
+    headers: { Accept: "application/json", ...headers },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}: Gagal mengambil /api/admin/commands`);
+  }
+  const data = (await res.json()) as CommandRecord[];
+  return Array.isArray(data) ? data : [];
+}
+
 export async function sendAdminCommand(
   baseUrl: string,
   userId: string,
   action: CommandAction
-): Promise<{ message: string }> {
+): Promise<SendCommandResponse> {
   const { url, headers } = buildApiUrl(baseUrl, `/api/admin/command`);
   const res = await fetch(url, {
     method: "POST",
@@ -175,5 +210,5 @@ export async function sendAdminCommand(
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}: Gagal mengirim perintah ${action}`);
   }
-  return (await res.json()) as { message: string };
+  return (await res.json()) as SendCommandResponse;
 }
